@@ -1,6 +1,6 @@
 /* ===== 設定 ===== */
-// Google Apps Script のウェブアプリURL。空のままならデモ動作（送信せずコンソール出力）
-const RSVP_ENDPOINT = "";
+// 出欠回答の送信先（Google Apps Script ウェブアプリ）
+const RSVP_ENDPOINT = "https://script.google.com/macros/s/AKfycbyl_3F3ppIs-J38dV47dgAOEMZew2gGpOAuk-9GqI-iRFVpYhh1dDqFbnekr4bSVzV0ng/exec";
 const SLIDE_INTERVAL = 6500; // ms。0で自動送りなし
 
 /* ===== 写真差し替え：data-photo の画像があれば表示、無ければ仮グラデーション ===== */
@@ -70,31 +70,36 @@ document.querySelectorAll("[data-reveal]").forEach(el => {
   go(0); restart();
 })();
 
-/* ===== 出欠フォーム ===== */
+/* ===== 出欠フォーム（GASへJSONでPOST） ===== */
 (() => {
   const form = document.getElementById("rsvpForm");
+  const thanks = document.getElementById("thanks");
   const status = form.querySelector(".form__status");
   const btn = form.querySelector(".btn");
+  const label = btn.textContent;
+  let sending = false;
   form.addEventListener("submit", async e => {
     e.preventDefault();
+    if (sending) return; // 二重送信防止
     status.className = "form__status";
     if (!form.checkValidity()) {
       status.textContent = "未入力の項目があります。お名前・ふりがな・ご関係・ご出欠をご確認ください。";
       status.classList.add("err"); form.reportValidity(); return;
     }
-    const data = Object.fromEntries(new FormData(form));
-    data.submittedAt = new Date().toISOString();
-    btn.disabled = true; status.textContent = "送信しています…";
+    const fd = new FormData(form);
+    const data = {};
+    ["attendance", "name", "kana", "relation", "message"].forEach(k => data[k] = (fd.get(k) || "").toString().trim());
+    sending = true; btn.disabled = true; btn.textContent = "送信中..."; status.textContent = "";
     try {
-      if (RSVP_ENDPOINT) {
-        await fetch(RSVP_ENDPOINT, { method: "POST", mode: "no-cors",
-          headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) });
-      } else { console.log("RSVP (demo):", data); await new Promise(r => setTimeout(r, 600)); }
-      status.textContent = "ご回答を受け付けました。ありがとうございました。";
-      form.reset();
+      // no-cors のため text/plain で送信（GAS側は e.postData.contents をJSON.parse）
+      await fetch(RSVP_ENDPOINT, { method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
+      form.hidden = true; thanks.hidden = false;
+      thanks.scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (err) {
+      sending = false; btn.disabled = false; btn.textContent = label;
       status.textContent = "送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。";
       status.classList.add("err");
-    } finally { btn.disabled = false; }
+    }
   });
 })();

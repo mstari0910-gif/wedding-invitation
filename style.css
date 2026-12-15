@@ -16,8 +16,8 @@ body.locked{overflow:hidden}
 .en,.en-num{font-family:var(--serif-en);letter-spacing:.28em}
 
 /* 紙質ノイズ（全面に薄く重ねる） */
-body::after{content:"";position:fixed;inset:0;z-index:300;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;z-index:300;pointer-events:none;opacity:.07;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* 2トーン（セクションごとに切替）：微細なグラデーションで紙の陰影を出す */
 .dark{color:var(--paper-ink);background:
@@ -127,3 +127,8 @@ fieldset{border:0;padding:0;display:grid;gap:1rem}
   *{transition-duration:.01s!important;animation:none!important}
   [data-reveal]{opacity:1;transform:none}
 }
+
+.thanks{font-size:1.15rem;letter-spacing:.3em;padding:4rem 0;border-top:var(--hair);border-bottom:var(--hair);animation:thx 1.6s var(--ease)}
+.thanks[hidden]{display:none}
+@keyframes thx{from{opacity:0;transform:translateY(15px)}}
+form[hidden]{display:none}

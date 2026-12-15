@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body class="locked">
 
@@ -103,17 +103,17 @@
     </label>
     <fieldset>
       <legend>ご出欠</legend>
-      <label class="radio"><input type="radio" name="attend" value="出席" required><span>出席します</span></label>
-      <label class="radio"><input type="radio" name="attend" value="欠席"><span>欠席します</span></label>
+      <label class="radio"><input type="radio" name="attendance" value="出席" required><span>出席します</span></label>
+      <label class="radio"><input type="radio" name="attendance" value="欠席"><span>欠席します</span></label>
     </fieldset>
-    <label>アレルギー・食事のご希望<textarea name="allergy" rows="2"></textarea></label>
-    <label>メッセージ<textarea name="message" rows="4"></textarea></label>
+    <label>アレルギー・メッセージ<textarea name="message" rows="5" placeholder="食物アレルギーやお祝いのお言葉など、ご自由にご記入ください"></textarea></label>
     <button type="submit" class="btn">回答を送信する</button>
     <p class="form__status" role="status" aria-live="polite"></p>
   </form>
+  <p class="thanks" id="thanks" role="status" hidden>ご回答ありがとうございました</p>
 </section>
 
 <footer class="footer dark en">Kenta & Mana　2027.11.27</footer>
-<script src="main.js?v=2"></script>
+<script src="main.js?v=3"></script>
 </body>
 </html>
