@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Kenta & Mana | Wedding Invitation</title>
 <meta name="description" content="私たちの結婚式へのご案内です。">
@@ -16,47 +16,46 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
-<body>
+<body class="locked">
 
-<header class="hero">
-  <!-- 写真枠：data-photo のファイル名を差し替え -->
-  <div class="photo hero__photo" data-photo="images/hero.jpg" role="img" aria-label="メインビジュアル"></div>
-  <div class="water" aria-hidden="true">
-    <i class="drop"></i><i class="ripple"></i><i class="ripple"></i><i class="ripple"></i>
-  </div>
-  <div class="hero__body">
-    <p class="en">We are getting married</p>
-    <h1 class="en hero__names">Kenta <span>&</span> Mana</h1>
-    <p class="en hero__date">2027.11.27 Sat</p>
-  </div>
+<!-- オープニング：シールをタップすると幕が上がる -->
+<div class="opening" id="opening">
+  <button class="seal" id="seal" aria-label="招待状を開く">
+    <span class="seal__ring"></span>
+    <span class="seal__mono en">K<i>&</i>M</span>
+  </button>
+  <p class="opening__hint en">Tap to open</p>
+</div>
+
+<header class="sec dark hero">
+  <p class="en hero__sub" data-reveal>Wedding Invitation</p>
+  <h1 class="en hero__names" data-reveal>Kenta<span>&</span>Mana</h1>
+  <figure class="frame frame--tall" data-reveal>
+    <div class="photo" data-photo="images/hero.jpg" role="img" aria-label="メインビジュアル"></div>
+  </figure>
+  <p class="en hero__date" data-reveal>2027.11.27 <em>Sat</em></p>
+  <p class="hero__venue" data-reveal>ザ ストリングス表参道</p>
 </header>
 
-<main>
-<section class="sec message">
-  <h2 class="sec__title">ご挨拶</h2>
-  <p>拝啓　晩秋の候、皆様にはご健勝のこととお慶び申し上げます。</p>
-  <p>このたび私たちは結婚式を挙げることになりました。<br>日頃お世話になっております皆様に、ささやかな宴をご用意いたしました。</p>
-  <p>ご多用のところ恐縮ではございますが、ご出席いただけましたら幸いです。</p>
-  <p class="sign">新郎　健太　／　新婦　舞那</p>
+<section class="sec stone message">
+  <h2 class="title en" data-reveal>Message</h2>
+  <div class="prose" data-reveal>
+    <p>晩秋の候、皆様にはご健勝のこととお慶び申し上げます。</p>
+    <p>このたび私たちは結婚式を挙げることになりました。<br>日頃お世話になっております皆様に、ささやかな宴をご用意いたしました。</p>
+    <p>ご多用のところ恐縮ではございますが、<br>ご出席いただけましたら幸いです。</p>
+    <p class="sign">新郎　健太　／　新婦　舞那</p>
+  </div>
 </section>
 
-<section class="sec sec--dark slider" aria-roledescription="carousel" aria-label="フォトとメッセージ">
-  <div class="slider__viewport">
+<section class="sec dark slider" aria-roledescription="carousel" aria-label="フォトとメッセージ">
+  <h2 class="title en" data-reveal>Story</h2>
+  <div class="slider__viewport" data-reveal>
     <div class="slider__track">
-      <article class="slide">
-        <div class="photo slide__photo" data-photo="images/slide1.jpg"></div>
-        <p class="slide__text">はじまりは、<br>ひとつの偶然でした。</p>
-      </article>
-      <article class="slide">
-        <div class="photo slide__photo" data-photo="images/slide2.jpg"></div>
-        <p class="slide__text">笑い合う時間が、<br>いつのまにか日常になりました。</p>
-      </article>
-      <article class="slide">
-        <div class="photo slide__photo" data-photo="images/slide3.jpg"></div>
-        <p class="slide__text">これからも、<br>ふたりで歩いていきます。</p>
-      </article>
+      <article class="slide"><figure class="frame frame--wide"><div class="photo" data-photo="images/slide1.jpg"></div></figure><p class="slide__text">はじまりは、<br>ひとつの偶然でした。</p></article>
+      <article class="slide"><figure class="frame frame--wide"><div class="photo" data-photo="images/slide2.jpg"></div></figure><p class="slide__text">笑い合う時間が、<br>いつのまにか日常になりました。</p></article>
+      <article class="slide"><figure class="frame frame--wide"><div class="photo" data-photo="images/slide3.jpg"></div></figure><p class="slide__text">これからも、<br>ふたりで歩いていきます。</p></article>
     </div>
   </div>
   <div class="slider__ctrl">
@@ -66,46 +65,41 @@
   </div>
 </section>
 
-<section class="sec profile">
-  <h2 class="sec__title">新郎新婦紹介</h2>
+<section class="sec stone profile">
+  <h2 class="title en" data-reveal>Groom & Bride</h2>
   <div class="profile__grid">
-    <figure class="person">
-      <div class="photo person__photo" data-photo="images/groom.jpg"></div>
-      <figcaption><span class="en">Groom</span><b>健太　Kenta</b>
-      <p>穏やかで、少し頑固。休日は珈琲を淹れるのが日課です。</p></figcaption>
+    <figure class="person" data-reveal>
+      <div class="frame frame--tall"><div class="photo" data-photo="images/groom.jpg"></div></div>
+      <figcaption><span class="en">Groom</span><b>健太　Kenta</b><p>穏やかで、少し頑固。休日は珈琲を淹れるのが日課です。</p></figcaption>
     </figure>
-    <figure class="person">
-      <div class="photo person__photo" data-photo="images/bride.jpg"></div>
-      <figcaption><span class="en">Bride</span><b>舞那　Mana</b>
-      <p>好奇心が旺盛で、旅と器が好き。よく笑います。</p></figcaption>
+    <figure class="person" data-reveal>
+      <div class="frame frame--tall"><div class="photo" data-photo="images/bride.jpg"></div></div>
+      <figcaption><span class="en">Bride</span><b>舞那　Mana</b><p>好奇心が旺盛で、旅と器が好き。よく笑います。</p></figcaption>
     </figure>
   </div>
 </section>
 
-<section class="sec sec--warm info">
-  <h2 class="sec__title">ご案内</h2>
-  <dl class="info__list">
+<section class="sec dark info">
+  <h2 class="title en" data-reveal>Information</h2>
+  <dl class="info__list" data-reveal>
     <div><dt>日時</dt><dd class="en-num">2027年11月27日（土）<br>受付 13:00　挙式 13:30　披露宴 14:30</dd></div>
     <div><dt>会場</dt><dd>ザ ストリングス表参道<br><a class="link" href="https://www.strings-group.jp/omotesando/" target="_blank" rel="noopener">公式サイトはこちら</a></dd></div>
-    <div><dt>アクセス</dt><dd>東京メトロ銀座線・半蔵門線・千代田線「表参道駅」のB5出口に直結</dd></div>
+    <div><dt>アクセス</dt><dd>東京メトロ銀座線・半蔵門線・千代田線<br>「表参道駅」のB5出口に直結</dd></div>
   </dl>
-  <div class="map">
+  <div class="map" data-reveal>
     <iframe title="ザ ストリングス表参道の地図" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=%E3%82%B6+%E3%82%B9%E3%83%88%E3%83%AA%E3%83%B3%E3%82%B0%E3%82%B9%E8%A1%A8%E5%8F%82%E9%81%93&output=embed"></iframe>
   </div>
-  <a class="btn btn--line" href="https://www.google.com/maps/search/?api=1&query=%E3%82%B6+%E3%82%B9%E3%83%88%E3%83%AA%E3%83%B3%E3%82%B0%E3%82%B9%E8%A1%A8%E5%8F%82%E9%81%93" target="_blank" rel="noopener">Googleマップで開く</a>
+  <a class="btn btn--line" data-reveal href="https://www.google.com/maps/search/?api=1&query=%E3%82%B6+%E3%82%B9%E3%83%88%E3%83%AA%E3%83%B3%E3%82%B0%E3%82%B9%E8%A1%A8%E5%8F%82%E9%81%93" target="_blank" rel="noopener">Googleマップで開く</a>
 </section>
 
-<section class="sec rsvp" id="rsvp">
-  <h2 class="sec__title">ご出欠のご回答</h2>
-  <p class="rsvp__lead">お手数ですが、<span class="en-num">2027年8月31日</span>までにご回答ください。</p>
-  <form id="rsvpForm" novalidate>
+<section class="sec stone rsvp" id="rsvp">
+  <h2 class="title en" data-reveal>RSVP</h2>
+  <p class="rsvp__lead" data-reveal>お手数ですが、<span class="en-num">2027年8月31日</span>までに<br>ご回答くださいますようお願い申し上げます。</p>
+  <form id="rsvpForm" novalidate data-reveal>
     <label>お名前<input name="name" required autocomplete="name"></label>
     <label>ふりがな<input name="kana" required></label>
     <label>ご関係
-      <select name="relation" required>
-        <option value="">選択してください</option>
-        <option>新郎側ゲスト</option><option>新婦側ゲスト</option>
-      </select>
+      <select name="relation" required><option value="">選択してください</option><option>新郎側ゲスト</option><option>新婦側ゲスト</option></select>
     </label>
     <fieldset>
       <legend>ご出欠</legend>
@@ -118,9 +112,8 @@
     <p class="form__status" role="status" aria-live="polite"></p>
   </form>
 </section>
-</main>
 
-<footer class="footer en">Kenta & Mana　2027.11.27</footer>
-<script src="main.js"></script>
+<footer class="footer dark en">Kenta & Mana　2027.11.27</footer>
+<script src="main.js?v=2"></script>
 </body>
 </html>

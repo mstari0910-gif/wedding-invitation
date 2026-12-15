@@ -1,24 +1,48 @@
-/* ===== 設定（ここだけ編集すれば連携できます） ===== */
+/* ===== 設定 ===== */
 // Google Apps Script のウェブアプリURL。空のままならデモ動作（送信せずコンソール出力）
 const RSVP_ENDPOINT = "";
 const SLIDE_INTERVAL = 6500; // ms。0で自動送りなし
 
 /* ===== 写真差し替え：data-photo の画像があれば表示、無ければ仮グラデーション ===== */
 document.querySelectorAll(".photo[data-photo]").forEach(el => {
-  const src = el.dataset.photo;
+  const layer = document.createElement("div");
+  layer.className = "photo__img";
+  el.append(layer);
   const img = new Image();
-  img.onload = () => { el.style.backgroundImage = `url("${src}")`; };
-  img.src = src; // 読み込み失敗時は何もしない（仮枠のまま）
+  img.onload = () => { layer.style.backgroundImage = `url("${el.dataset.photo}")`; layer.classList.add("on"); };
+  img.src = el.dataset.photo; // 失敗時は仮枠のまま
 });
 
-/* ===== スライダー（スワイプ・ドット・矢印・自動送り） ===== */
+/* ===== オープニング ===== */
+(() => {
+  const op = document.getElementById("opening");
+  const open = () => {
+    op.classList.add("open");
+    document.body.classList.remove("locked");
+    document.querySelectorAll("#opening ~ header [data-reveal]").forEach((el, k) =>
+      setTimeout(() => el.classList.add("in"), 900 + k * 350));
+    setTimeout(() => op.classList.add("gone"), 2000);
+  };
+  document.getElementById("seal").addEventListener("click", open, { once: true });
+})();
+
+/* ===== スクロール演出（IntersectionObserver） ===== */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+}), { threshold: .15, rootMargin: "0px 0px -6% 0px" });
+document.querySelectorAll("[data-reveal]").forEach(el => {
+  if (!el.closest("header")) io.observe(el); // ヒーローはオープニング後に表示
+});
+
+/* ===== スライダー ===== */
 (() => {
   const root = document.querySelector(".slider");
   const track = root.querySelector(".slider__track");
-  const n = track.children.length;
+  const slides = [...track.children];
+  const n = slides.length;
   const dotsBox = root.querySelector(".slider__dots");
   let i = 0, timer, startX = null;
-  const dots = [...Array(n)].map((_, k) => {
+  const dots = slides.map((_, k) => {
     const b = document.createElement("button");
     b.setAttribute("aria-label", `${k + 1}枚目`);
     b.onclick = () => { go(k); restart(); };
@@ -27,6 +51,7 @@ document.querySelectorAll(".photo[data-photo]").forEach(el => {
   function go(k){
     i = (k + n) % n;
     track.style.transform = `translateX(${-100 * i}%)`;
+    slides.forEach((s, j) => s.classList.toggle("active", j === i));
     dots.forEach((d, j) => d.setAttribute("aria-current", j === i));
   }
   function restart(){
@@ -35,7 +60,7 @@ document.querySelectorAll(".photo[data-photo]").forEach(el => {
       timer = setInterval(() => go(i + 1), SLIDE_INTERVAL);
   }
   root.querySelectorAll(".slider__btn").forEach(b => b.onclick = () => { go(i + +b.dataset.dir); restart(); });
-  track.addEventListener("touchstart", e => startX = e.touches[0].clientX, {passive:true});
+  track.addEventListener("touchstart", e => startX = e.touches[0].clientX, { passive: true });
   track.addEventListener("touchend", e => {
     if (startX === null) return;
     const dx = e.changedTouches[0].clientX - startX;
@@ -62,9 +87,8 @@ document.querySelectorAll(".photo[data-photo]").forEach(el => {
     btn.disabled = true; status.textContent = "送信しています…";
     try {
       if (RSVP_ENDPOINT) {
-        // GASは no-cors で送信（レスポンスは読めないが保存は行われる）
-        await fetch(RSVP_ENDPOINT, { method:"POST", mode:"no-cors",
-          headers:{ "Content-Type":"text/plain" }, body: JSON.stringify(data) });
+        await fetch(RSVP_ENDPOINT, { method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "text/plain" }, body: JSON.stringify(data) });
       } else { console.log("RSVP (demo):", data); await new Promise(r => setTimeout(r, 600)); }
       status.textContent = "ご回答を受け付けました。ありがとうございました。";
       form.reset();
