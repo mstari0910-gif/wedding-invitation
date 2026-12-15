@@ -16,56 +16,92 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body class="locked">
 
-<!-- オープニング：シールをタップすると幕が上がる -->
+<!-- 装飾SVG（ボタニカル／シャンデリア）。<use href="#id"> で各所に再利用 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><path id="lf" d="M0 0C-6-12-18-20-32-22C-28-8-16 2 0 0Z"/></defs>
+  <symbol id="sprig" viewBox="0 0 120 260" fill="none" stroke="currentColor" stroke-width=".8">
+    <path d="M60 255C48 190 72 110 60 12"/><circle cx="60" cy="8" r="4"/>
+    <use href="#lf" transform="translate(58 222)"/><use href="#lf" transform="translate(60 196) scale(-1 1)"/>
+    <use href="#lf" transform="translate(56 168)"/><use href="#lf" transform="translate(62 140) scale(-1 1)"/>
+    <use href="#lf" transform="translate(60 112)"/><use href="#lf" transform="translate(62 86) scale(-1 1)"/>
+    <use href="#lf" transform="translate(60 58)"/><use href="#lf" transform="translate(60 34) scale(-1 1)"/>
+  </symbol>
+</svg>
+
+<!-- オープニング：鍵穴をタップすると鍵が差し込まれて回り、扉が左右に開く -->
 <div class="opening" id="opening">
-  <button class="seal" id="seal" aria-label="招待状を開く">
-    <span class="seal__ring"></span>
-    <span class="seal__mono en">K<i>&</i>M</span>
+  <div class="door door--l"></div><div class="door door--r"></div>
+  <button class="lock" id="key" aria-label="鍵を開けて招待状を開く">
+    <svg class="hole" viewBox="0 0 22 44" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M7 17l-3 26h14l-3-26z"/></svg>
+    <svg class="keyg" viewBox="0 0 36 120" aria-hidden="true"><path d="M18 4v82M18 8h10v6H18M18 20h7v5H18"/><circle cx="18" cy="100" r="14"/><circle cx="18" cy="100" r="6"/></svg>
   </button>
-  <p class="opening__hint en">Tap to open</p>
+  <p class="opening__hint en">Tap to unlock</p>
+  <button class="skip en" id="skip">Skip</button>
 </div>
 
 <header class="sec dark hero">
+  <svg class="deco deco--tl" aria-hidden="true"><use href="#sprig"/></svg>
+  <svg class="deco deco--br" aria-hidden="true"><use href="#sprig"/></svg>
   <p class="en hero__sub" data-reveal>Wedding Invitation</p>
   <h1 class="en hero__names" data-reveal>Kenta<span>&</span>Mana</h1>
   <figure class="frame frame--tall" data-reveal>
+    <!-- 【写真差し替え】メインビジュアル：images/hero.jpg -->
     <div class="photo" data-photo="images/hero.jpg" role="img" aria-label="メインビジュアル"></div>
   </figure>
   <p class="en hero__date" data-reveal>2027.11.27 <em>Sat</em></p>
   <p class="hero__venue" data-reveal>ザ ストリングス表参道</p>
 </header>
 
-<section class="sec stone message">
-  <h2 class="title en" data-reveal>Message</h2>
-  <div class="prose" data-reveal>
-    <p>晩秋の候、皆様にはご健勝のこととお慶び申し上げます。</p>
-    <p>このたび私たちは結婚式を挙げることになりました。<br>日頃お世話になっております皆様に、ささやかな宴をご用意いたしました。</p>
-    <p>ご多用のところ恐縮ではございますが、<br>ご出席いただけましたら幸いです。</p>
-    <p class="sign">新郎　健太　／　新婦　舞那</p>
+<section class="sec light countdown" aria-label="結婚式までのカウントダウン">
+  <h2 class="title en" data-reveal>Countdown</h2>
+  <div class="cd" data-reveal>
+    <div><b class="en" data-cd="d">000</b><span class="en">Days</span></div>
+    <div><b class="en" data-cd="h">00</b><span class="en">Hours</span></div>
+    <div><b class="en" data-cd="m">00</b><span class="en">Minutes</span></div>
+    <div><b class="en" data-cd="s">00</b><span class="en">Seconds</span></div>
   </div>
+  <p class="cd__note en" data-reveal>until the ceremony — 2027.11.27 12:15</p>
 </section>
 
-<section class="sec dark slider" aria-roledescription="carousel" aria-label="フォトとメッセージ">
-  <h2 class="title en" data-reveal>Story</h2>
-  <div class="slider__viewport" data-reveal>
-    <div class="slider__track">
-      <article class="slide"><figure class="frame frame--wide"><div class="photo" data-photo="images/slide1.jpg"></div></figure><p class="slide__text">はじまりは、<br>ひとつの偶然でした。</p></article>
-      <article class="slide"><figure class="frame frame--wide"><div class="photo" data-photo="images/slide2.jpg"></div></figure><p class="slide__text">笑い合う時間が、<br>いつのまにか日常になりました。</p></article>
-      <article class="slide"><figure class="frame frame--wide"><div class="photo" data-photo="images/slide3.jpg"></div></figure><p class="slide__text">これからも、<br>ふたりで歩いていきます。</p></article>
+<section class="sec greet">
+  <!-- 【写真差し替え】ご挨拶の背景：images/greeting.jpg -->
+  <div class="photo greet__bg" data-photo="images/greeting.jpg"></div>
+  <div class="greet__card" data-reveal>
+    <h2 class="title en">Greeting</h2>
+    <div class="prose">
+      <p>晩秋の候、皆様にはご健勝のこととお慶び申し上げます。</p>
+      <p>このたび私たちは結婚式を挙げることになりました。<br>日頃お世話になっております皆様に、<br>ささやかな宴をご用意いたしました。</p>
+      <p>ご多用のところ恐縮ではございますが、<br>ご出席いただけましたら幸いです。</p>
+      <p class="sign">新郎　健太　／　新婦　舞那</p>
     </div>
   </div>
-  <div class="slider__ctrl">
-    <button class="slider__btn" data-dir="-1" aria-label="前へ">‹</button>
-    <div class="slider__dots"></div>
-    <button class="slider__btn" data-dir="1" aria-label="次へ">›</button>
+</section>
+
+<section class="sec dark album">
+  <h2 class="title en" data-reveal>Album</h2>
+  <!-- 【写真差し替え】Album 5枚：images/album1.jpg 〜 album5.jpg（すべて同じ縦長の四角フレーム） -->
+  <div class="slider" data-reveal aria-roledescription="carousel" aria-label="Album">
+    <div class="slider__viewport"><div class="slider__track">
+      <div class="slide"><button class="frame frame--tall alb" aria-label="写真1を拡大"><span class="photo" data-photo="images/album1.jpg"></span></button></div>
+      <div class="slide"><button class="frame frame--tall alb" aria-label="写真2を拡大"><span class="photo" data-photo="images/album2.jpg"></span></button></div>
+      <div class="slide"><button class="frame frame--tall alb" aria-label="写真3を拡大"><span class="photo" data-photo="images/album3.jpg"></span></button></div>
+      <div class="slide"><button class="frame frame--tall alb" aria-label="写真4を拡大"><span class="photo" data-photo="images/album4.jpg"></span></button></div>
+      <div class="slide"><button class="frame frame--tall alb" aria-label="写真5を拡大"><span class="photo" data-photo="images/album5.jpg"></span></button></div>
+    </div></div>
+    <div class="slider__ctrl">
+      <button class="slider__btn" data-dir="-1" aria-label="前へ">‹</button>
+      <div class="slider__dots"></div>
+      <button class="slider__btn" data-dir="1" aria-label="次へ">›</button>
+    </div>
   </div>
 </section>
 
-<section class="sec stone profile">
+<section class="sec light profile">
+  <svg class="deco deco--tr" aria-hidden="true"><use href="#sprig"/></svg>
   <h2 class="title en" data-reveal>Groom & Bride</h2>
   <div class="profile__grid">
     <figure class="person" data-reveal>
@@ -80,9 +116,10 @@
 </section>
 
 <section class="sec dark info">
+  <svg class="deco deco--bl" aria-hidden="true"><use href="#sprig"/></svg>
   <h2 class="title en" data-reveal>Information</h2>
   <dl class="info__list" data-reveal>
-    <div><dt>日時</dt><dd class="en-num">2027年11月27日（土）<br>受付 13:00　挙式 13:30　披露宴 14:30</dd></div>
+    <div><dt>日時</dt><dd class="en-num">2027年11月27日（土）<br>挙式　12:15〜<br>披露宴　13:00〜15:00</dd></div>
     <div><dt>会場</dt><dd>ザ ストリングス表参道<br><a class="link" href="https://www.strings-group.jp/omotesando/" target="_blank" rel="noopener">公式サイトはこちら</a></dd></div>
     <div><dt>アクセス</dt><dd>東京メトロ銀座線・半蔵門線・千代田線<br>「表参道駅」のB5出口に直結</dd></div>
   </dl>
@@ -92,7 +129,8 @@
   <a class="btn btn--line" data-reveal href="https://www.google.com/maps/search/?api=1&query=%E3%82%B6+%E3%82%B9%E3%83%88%E3%83%AA%E3%83%B3%E3%82%B0%E3%82%B9%E8%A1%A8%E5%8F%82%E9%81%93" target="_blank" rel="noopener">Googleマップで開く</a>
 </section>
 
-<section class="sec stone rsvp" id="rsvp">
+<section class="sec light rsvp" id="rsvp">
+  <svg class="deco deco--tl" aria-hidden="true"><use href="#sprig"/></svg>
   <h2 class="title en" data-reveal>RSVP</h2>
   <p class="rsvp__lead" data-reveal>お手数ですが、<span class="en-num">2027年8月31日</span>までに<br>ご回答くださいますようお願い申し上げます。</p>
   <form id="rsvpForm" novalidate data-reveal>
@@ -102,9 +140,14 @@
       <select name="relation" required><option value="">選択してください</option><option>新郎側ゲスト</option><option>新婦側ゲスト</option></select>
     </label>
     <fieldset>
-      <legend>ご出欠</legend>
-      <label class="radio"><input type="radio" name="attendance" value="出席" required><span>出席します</span></label>
-      <label class="radio"><input type="radio" name="attendance" value="欠席"><span>欠席します</span></label>
+      <legend>挙式のご出欠（12:15〜）</legend>
+      <label class="radio"><input type="radio" name="ceremony" value="ご出席" required><span>ご出席</span></label>
+      <label class="radio"><input type="radio" name="ceremony" value="ご欠席"><span>ご欠席</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>披露宴のご出欠（13:00〜15:00）</legend>
+      <label class="radio"><input type="radio" name="reception" value="ご出席" required><span>ご出席</span></label>
+      <label class="radio"><input type="radio" name="reception" value="ご欠席"><span>ご欠席</span></label>
     </fieldset>
     <div class="child" id="childBox">
       <label class="radio check"><input type="checkbox" id="withChild"><span>お子様連れでご出席される場合はチェックを入れてください</span></label>
@@ -124,7 +167,17 @@
   <p class="thanks" id="thanks" role="status" hidden>ご回答ありがとうございました</p>
 </section>
 
-<footer class="footer dark en">Kenta & Mana　2027.11.27</footer>
-<script src="main.js?v=5"></script>
+<footer class="footer en">Kenta & Mana　2027.11.27
+  <button class="replay" id="replay">Replay opening</button>
+</footer>
+
+<!-- ライトボックス -->
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="写真の拡大表示">
+  <button class="lb__x" id="lbX" aria-label="閉じる">×</button>
+  <button class="lb__nav lb__prev" id="lbP" aria-label="前の写真">‹</button>
+  <img id="lbImg" alt="" hidden><div class="lb__ph" id="lbPh"></div>
+  <button class="lb__nav lb__next" id="lbN" aria-label="次の写真">›</button>
+</div>
+<script src="main.js?v=8"></script>
 </body>
 </html>

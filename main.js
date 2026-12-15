@@ -1,7 +1,7 @@
 /* ===== 設定 ===== */
 // 出欠回答の送信先（Google Apps Script ウェブアプリ）
 const RSVP_ENDPOINT = "https://script.google.com/macros/s/AKfycbyl_3F3ppIs-J38dV47dgAOEMZew2gGpOAuk-9GqI-iRFVpYhh1dDqFbnekr4bSVzV0ng/exec";
-const SLIDE_INTERVAL = 6500; // ms。0で自動送りなし
+const WEDDING_AT = "2027-11-27T12:15:00+09:00"; // カウントダウンの基準（挙式開始）
 
 /* ===== 写真差し替え：data-photo の画像があれば表示、無ければ仮グラデーション ===== */
 document.querySelectorAll(".photo[data-photo]").forEach(el => {
@@ -10,78 +10,118 @@ document.querySelectorAll(".photo[data-photo]").forEach(el => {
   el.append(layer);
   const img = new Image();
   img.onload = () => { layer.style.backgroundImage = `url("${el.dataset.photo}")`; layer.classList.add("on"); };
-  img.src = el.dataset.photo; // 失敗時は仮枠のまま
+  img.src = el.dataset.photo;
 });
 
-/* ===== オープニング ===== */
+/* ===== オープニング：鍵を開ける（?skip または #skip で即スキップ／フッターから再表示） ===== */
 (() => {
-  const op = document.getElementById("opening");
-  const open = () => {
-    op.classList.add("open");
-    document.body.classList.remove("locked");
-    document.querySelectorAll("#opening ~ header [data-reveal]").forEach((el, k) =>
-      setTimeout(() => el.classList.add("in"), 900 + k * 350));
-    setTimeout(() => op.classList.add("gone"), 2000);
-  };
-  document.getElementById("seal").addEventListener("click", open, { once: true });
+  const op = document.getElementById("opening"), body = document.body;
+  const heroReveal = () => document.querySelectorAll(".hero [data-reveal]").forEach((el, k) => setTimeout(() => el.classList.add("in"), 300 + k * 350));
+  let busy = false;
+  function open(skip) {
+    if (busy) return; busy = true;
+    if (skip) { op.classList.add("gone"); body.classList.remove("locked"); heroReveal(); return; }
+    op.classList.add("in");                                   // 鍵が差し込まれる
+    setTimeout(() => op.classList.add("rot"), 1050);          // 鍵が回る
+    setTimeout(() => { op.classList.add("open"); body.classList.remove("locked"); heroReveal(); }, 1950); // 扉が開く
+    setTimeout(() => op.classList.add("gone"), 3900);
+  }
+  document.getElementById("key").addEventListener("click", () => open(false));
+  document.getElementById("skip").addEventListener("click", () => open(true));
+  document.getElementById("replay").addEventListener("click", () => {
+    scrollTo(0, 0); body.classList.add("locked");
+    op.querySelectorAll(".door,.keyg,.lock,.opening__hint,.skip").forEach(el => el.style.transition = "none");
+    op.classList.remove("gone", "open", "in", "rot"); void op.offsetWidth;
+    op.querySelectorAll(".door,.keyg,.lock,.opening__hint,.skip").forEach(el => el.style.transition = "");
+    busy = false;
+  });
+  if (/skip/.test(location.search + location.hash)) open(true);
 })();
 
 /* ===== スクロール演出（IntersectionObserver） ===== */
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
 }), { threshold: .15, rootMargin: "0px 0px -6% 0px" });
-document.querySelectorAll("[data-reveal]").forEach(el => {
-  if (!el.closest("header")) io.observe(el); // ヒーローはオープニング後に表示
-});
+document.querySelectorAll("[data-reveal]").forEach(el => { if (!el.closest(".hero")) io.observe(el); });
 
-/* ===== スライダー ===== */
+/* ===== カウントダウン（DAYS / HOURS / MINUTES / SECONDS） ===== */
 (() => {
-  const root = document.querySelector(".slider");
-  const track = root.querySelector(".slider__track");
-  const slides = [...track.children];
-  const n = slides.length;
-  const dotsBox = root.querySelector(".slider__dots");
-  let i = 0, timer, startX = null;
-  const dots = slides.map((_, k) => {
+  const t = new Date(WEDDING_AT).getTime();
+  const q = k => document.querySelector(`[data-cd="${k}"]`);
+  const p = (n, l = 2) => String(n).padStart(l, "0");
+  const run = () => {
+    const d = Math.max(0, t - Date.now());
+    q("d").textContent = p(Math.floor(d / 864e5), 3);
+    q("h").textContent = p(Math.floor(d / 36e5) % 24);
+    q("m").textContent = p(Math.floor(d / 6e4) % 60);
+    q("s").textContent = p(Math.floor(d / 1e3) % 60);
+  };
+  run(); setInterval(run, 1000);
+})();
+
+/* ===== Album スライダー（スワイプ・ドット・矢印・自動送り） ===== */
+(() => {
+  const root = document.querySelector(".album .slider"), track = root.querySelector(".slider__track");
+  const n = track.children.length, dotsBox = root.querySelector(".slider__dots");
+  let i = 0, timer, sx = null;
+  const dots = [...Array(n)].map((_, k) => {
     const b = document.createElement("button");
-    b.setAttribute("aria-label", `${k + 1}枚目`);
-    b.onclick = () => { go(k); restart(); };
+    b.setAttribute("aria-label", `${k + 1}枚目`); b.onclick = () => { go(k); restart(); };
     dotsBox.append(b); return b;
   });
-  function go(k){
-    i = (k + n) % n;
-    track.style.transform = `translateX(${-100 * i}%)`;
-    slides.forEach((s, j) => s.classList.toggle("active", j === i));
+  function go(k) {
+    i = (k + n) % n; track.style.transform = `translateX(${-100 * i}%)`;
     dots.forEach((d, j) => d.setAttribute("aria-current", j === i));
   }
-  function restart(){
+  function restart() {
     clearInterval(timer);
-    if (SLIDE_INTERVAL && !matchMedia("(prefers-reduced-motion:reduce)").matches)
-      timer = setInterval(() => go(i + 1), SLIDE_INTERVAL);
+    if (!matchMedia("(prefers-reduced-motion:reduce)").matches) timer = setInterval(() => go(i + 1), 6000);
   }
   root.querySelectorAll(".slider__btn").forEach(b => b.onclick = () => { go(i + +b.dataset.dir); restart(); });
-  track.addEventListener("touchstart", e => startX = e.touches[0].clientX, { passive: true });
+  track.addEventListener("touchstart", e => sx = e.touches[0].clientX, { passive: true });
   track.addEventListener("touchend", e => {
-    if (startX === null) return;
-    const dx = e.changedTouches[0].clientX - startX;
-    if (Math.abs(dx) > 40) { go(i + (dx < 0 ? 1 : -1)); restart(); }
-    startX = null;
+    if (sx === null) return; const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 40) { go(i + (dx < 0 ? 1 : -1)); restart(); } sx = null;
   });
   go(0); restart();
 })();
 
+/* ===== Album ライトボックス（×・背景タップ・前後・矢印キー・スワイプ） ===== */
+(() => {
+  const items = [...document.querySelectorAll(".alb .photo")].map(p => p.dataset.photo);
+  const lb = document.getElementById("lb"), img = document.getElementById("lbImg"), ph = document.getElementById("lbPh");
+  let i = 0, x0 = null;
+  function show(k) {
+    i = (k + items.length) % items.length;
+    img.hidden = true; ph.hidden = false; // 画像が無い間は仮枠
+    img.onload = () => { img.hidden = false; ph.hidden = true; };
+    img.src = items[i];
+  }
+  const close = () => { lb.classList.remove("on"); document.body.classList.remove("locked"); };
+  document.querySelectorAll(".alb").forEach((b, k) => b.addEventListener("click", () => { show(k); lb.classList.add("on"); document.body.classList.add("locked"); }));
+  document.getElementById("lbX").onclick = close;
+  document.getElementById("lbP").onclick = () => show(i - 1);
+  document.getElementById("lbN").onclick = () => show(i + 1);
+  lb.addEventListener("click", e => { if (e.target === lb) close(); });
+  addEventListener("keydown", e => {
+    if (!lb.classList.contains("on")) return;
+    if (e.key === "Escape") close(); if (e.key === "ArrowLeft") show(i - 1); if (e.key === "ArrowRight") show(i + 1);
+  });
+  lb.addEventListener("touchstart", e => x0 = e.touches[0].clientX, { passive: true });
+  lb.addEventListener("touchend", e => {
+    if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); x0 = null;
+  });
+})();
+
 /* ===== 出欠フォーム（GASへJSONでPOST） ===== */
 (() => {
-  const form = document.getElementById("rsvpForm");
-  const thanks = document.getElementById("thanks");
-  const status = form.querySelector(".form__status");
-  const btn = form.querySelector(".btn");
-  const label = btn.textContent;
+  const form = document.getElementById("rsvpForm"), thanks = document.getElementById("thanks");
+  const status = form.querySelector(".form__status"), btn = form.querySelector(".btn"), label = btn.textContent;
   let sending = false;
-  // お子様連れ：チェック時のみ詳細欄を表示。外す／欠席を選ぶと値をクリアして隠す
-  const box = document.getElementById("childBox");
-  const chk = document.getElementById("withChild");
-  const panel = document.getElementById("childPanel");
+
+  // お子様連れ：チェック時のみ詳細欄を表示。外す／挙式・披露宴ともご欠席なら値をクリアして隠す
+  const box = document.getElementById("childBox"), chk = document.getElementById("withChild"), panel = document.getElementById("childPanel");
   const req = ["childName", "childAge", "childMeal"];
   const syncChild = () => {
     panel.hidden = !chk.checked;
@@ -89,8 +129,8 @@ document.querySelectorAll("[data-reveal]").forEach(el => {
     if (!chk.checked) panel.querySelectorAll("input,select").forEach(el => el.value = "");
   };
   chk.addEventListener("change", syncChild);
-  form.querySelectorAll('[name="attendance"]').forEach(r => r.addEventListener("change", () => {
-    const absent = form.elements.attendance.value === "欠席";
+  form.querySelectorAll('[name="ceremony"],[name="reception"]').forEach(r => r.addEventListener("change", () => {
+    const absent = form.elements.ceremony.value === "ご欠席" && form.elements.reception.value === "ご欠席";
     box.hidden = absent;
     if (absent) { chk.checked = false; syncChild(); }
   }));
@@ -102,23 +142,21 @@ document.querySelectorAll("[data-reveal]").forEach(el => {
 
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    if (sending) return; // 二重送信防止
+    if (sending) return;
     status.className = "form__status";
     if (!form.checkValidity()) {
       status.textContent = "未入力の項目があります。必須項目をご確認ください。";
       status.classList.add("err"); form.reportValidity(); return;
     }
-    const fd = new FormData(form);
-    const data = {};
-    ["attendance", "name", "kana", "relation", "message"].forEach(k => data[k] = (fd.get(k) || "").toString().trim());
+    const fd = new FormData(form), data = {};
+    ["name", "kana", "relation", "ceremony", "reception", "message"].forEach(k => data[k] = (fd.get(k) || "").toString().trim());
     data.children = childText(); // お子様連れでなければ空文字
     sending = true; btn.disabled = true; btn.textContent = "送信中..."; status.textContent = "";
     try {
-      // no-cors のため text/plain で送信（GAS側は e.postData.contents をJSON.parse）
       await fetch(RSVP_ENDPOINT, { method: "POST", mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
       form.hidden = true;
-      document.querySelector(".rsvp__lead").hidden = true; // 回答期限の案内は回答後は不要
+      document.querySelector(".rsvp__lead").hidden = true;
       thanks.hidden = false;
       thanks.scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (err) {
