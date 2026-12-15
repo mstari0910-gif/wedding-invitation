@@ -78,17 +78,40 @@ document.querySelectorAll("[data-reveal]").forEach(el => {
   const btn = form.querySelector(".btn");
   const label = btn.textContent;
   let sending = false;
+  // お子様連れ：チェック時のみ詳細欄を表示。外す／欠席を選ぶと値をクリアして隠す
+  const box = document.getElementById("childBox");
+  const chk = document.getElementById("withChild");
+  const panel = document.getElementById("childPanel");
+  const req = ["childName", "childAge", "childMeal"];
+  const syncChild = () => {
+    panel.hidden = !chk.checked;
+    req.forEach(k => form.elements[k].required = chk.checked);
+    if (!chk.checked) panel.querySelectorAll("input,select").forEach(el => el.value = "");
+  };
+  chk.addEventListener("change", syncChild);
+  form.querySelectorAll('[name="attendance"]').forEach(r => r.addEventListener("change", () => {
+    const absent = form.elements.attendance.value === "欠席";
+    box.hidden = absent;
+    if (absent) { chk.checked = false; syncChild(); }
+  }));
+  const childText = () => {
+    if (!chk.checked) return "";
+    const v = k => form.elements[k].value.trim();
+    return `${v("childName")}（${v("childKana")}）／${v("childAge")}歳／食事：${v("childMeal")}`;
+  };
+
   form.addEventListener("submit", async e => {
     e.preventDefault();
     if (sending) return; // 二重送信防止
     status.className = "form__status";
     if (!form.checkValidity()) {
-      status.textContent = "未入力の項目があります。お名前・ふりがな・ご関係・ご出欠をご確認ください。";
+      status.textContent = "未入力の項目があります。必須項目をご確認ください。";
       status.classList.add("err"); form.reportValidity(); return;
     }
     const fd = new FormData(form);
     const data = {};
     ["attendance", "name", "kana", "relation", "message"].forEach(k => data[k] = (fd.get(k) || "").toString().trim());
+    data.children = childText(); // お子様連れでなければ空文字
     sending = true; btn.disabled = true; btn.textContent = "送信中..."; status.textContent = "";
     try {
       // no-cors のため text/plain で送信（GAS側は e.postData.contents をJSON.parse）

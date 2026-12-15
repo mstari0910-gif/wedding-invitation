@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body class="locked">
 
@@ -106,6 +106,17 @@
       <label class="radio"><input type="radio" name="attendance" value="出席" required><span>出席します</span></label>
       <label class="radio"><input type="radio" name="attendance" value="欠席"><span>欠席します</span></label>
     </fieldset>
+    <div class="child" id="childBox">
+      <label class="radio check"><input type="checkbox" id="withChild"><span>お子様連れでご出席される場合はチェックを入れてください</span></label>
+      <div class="child__panel" id="childPanel" hidden>
+        <label>お子様のお名前<input name="childName" autocomplete="off"></label>
+        <label>ふりがな<input name="childKana" autocomplete="off"></label>
+        <label>ご年齢<span class="age"><input name="childAge" type="number" inputmode="numeric" min="0" max="17"><em>歳</em></span></label>
+        <label>お食事の希望
+          <select name="childMeal"><option value="">選択してください</option><option>お子様ランチ</option><option>幼児食</option><option>なし・持ち込み</option></select>
+        </label>
+      </div>
+    </div>
     <label>アレルギー・メッセージ<textarea name="message" rows="5" placeholder="食物アレルギーやお祝いのお言葉など、ご自由にご記入ください"></textarea></label>
     <button type="submit" class="btn">回答を送信する</button>
     <p class="form__status" role="status" aria-live="polite"></p>
@@ -114,6 +125,6 @@
 </section>
 
 <footer class="footer dark en">Kenta & Mana　2027.11.27</footer>
-<script src="main.js?v=4"></script>
+<script src="main.js?v=5"></script>
 </body>
 </html>

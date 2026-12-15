@@ -103,7 +103,7 @@ body::after{content:"";position:fixed;inset:0;z-index:300;pointer-events:none;op
 .rsvp__lead{font-size:.9rem;margin-bottom:4rem}
 form{text-align:left;display:grid;gap:2.2rem}
 label,legend{font-size:.8rem;color:var(--grey);display:block}
-input:not([type=radio]),select,textarea{width:100%;margin-top:.3rem;padding:.7rem 0;font:1rem var(--serif-jp);letter-spacing:.1em;color:var(--ink);background:none;border:0;border-bottom:.5px solid var(--grey);outline:0}
+input:not([type=radio]):not([type=checkbox]),select,textarea{width:100%;margin-top:.3rem;padding:.7rem 0;font:1rem var(--serif-jp);letter-spacing:.1em;color:var(--ink);background:none;border:0;border-bottom:.5px solid var(--grey);outline:0}
 input:focus,select:focus,textarea:focus{border-bottom-color:var(--gold);box-shadow:0 .5px 0 var(--gold)}
 fieldset{border:0;padding:0;display:grid;gap:1rem}
 .radio{display:flex;gap:.9rem;align-items:center;color:var(--ink);font-size:.95rem;cursor:pointer}
@@ -132,3 +132,16 @@ fieldset{border:0;padding:0;display:grid;gap:1rem}
 .thanks[hidden]{display:none}
 @keyframes thx{from{opacity:0;transform:translateY(15px)}}
 form[hidden]{display:none}
+
+/* お子様連れ */
+.child{display:grid;gap:1.8rem}
+.check{align-items:flex-start;line-height:1.8;font-size:.9rem}
+.check input{flex:none;margin-top:.35rem}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:var(--hair);background:none;cursor:pointer;transition:background .4s}
+input[type=checkbox]:checked{background:var(--gold);box-shadow:inset 0 0 0 3px var(--stone)}
+.child__panel{display:grid;gap:2rem;padding:.4rem 0 .4rem 1.4rem;border-left:var(--hair);animation:reveal 1s var(--ease)}
+.child__panel[hidden],.child[hidden]{display:none}
+@keyframes reveal{from{opacity:0;transform:translateY(15px)}}
+.age{display:flex;align-items:baseline;gap:.8rem}
+.age input{max-width:6rem}
+.age em{font-style:normal;color:var(--ink);font-size:.9rem}
