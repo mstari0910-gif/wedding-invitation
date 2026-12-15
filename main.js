@@ -134,12 +134,6 @@ document.querySelectorAll("[data-reveal]").forEach(el => { if (!el.closest(".her
     box.hidden = absent;
     if (absent) { chk.checked = false; syncChild(); }
   }));
-  const childText = () => {
-    if (!chk.checked) return "";
-    const v = k => form.elements[k].value.trim();
-    return `${v("childName")}（${v("childKana")}）／${v("childAge")}歳／食事：${v("childMeal")}`;
-  };
-
   form.addEventListener("submit", async e => {
     e.preventDefault();
     if (sending) return;
@@ -149,8 +143,12 @@ document.querySelectorAll("[data-reveal]").forEach(el => { if (!el.closest(".her
       status.classList.add("err"); form.reportValidity(); return;
     }
     const fd = new FormData(form), data = {};
-    ["name", "kana", "relation", "ceremony", "reception", "message"].forEach(k => data[k] = (fd.get(k) || "").toString().trim());
-    data.children = childText(); // お子様連れでなければ空文字
+    const withChild = chk.checked && !box.hidden; // オフ／両方ご欠席で非表示のときは false
+    const KEYS = ["name", "kana", "relation", "ceremony", "reception", "childName", "childKana", "childAge", "childMeal", "message"];
+    const CHILD_KEYS = ["childName", "childKana", "childAge", "childMeal"];
+    KEYS.forEach(k => {
+      data[k] = (CHILD_KEYS.includes(k) && !withChild) ? "" : (fd.get(k) || "").toString().trim();
+    });
     sending = true; btn.disabled = true; btn.textContent = "送信中..."; status.textContent = "";
     try {
       await fetch(RSVP_ENDPOINT, { method: "POST", mode: "no-cors",
