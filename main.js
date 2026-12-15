@@ -94,7 +94,9 @@ document.querySelectorAll("[data-reveal]").forEach(el => {
       // no-cors のため text/plain で送信（GAS側は e.postData.contents をJSON.parse）
       await fetch(RSVP_ENDPOINT, { method: "POST", mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
-      form.hidden = true; thanks.hidden = false;
+      form.hidden = true;
+      document.querySelector(".rsvp__lead").hidden = true; // 回答期限の案内は回答後は不要
+      thanks.hidden = false;
       thanks.scrollIntoView({ behavior: "smooth", block: "center" });
     } catch (err) {
       sending = false; btn.disabled = false; btn.textContent = label;
